@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoMóvil - Asistente Virtual</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #007bff, #00aaff);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .page-container {
+      background: #fff;
+      width: 90%;
+      max-width: 1100px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      display: flex;
+      overflow: hidden;
+    }
+    .content {
+      flex: 2;
+      padding: 40px;
+    }
+    .content h1 {
+      color: #007bff;
+      margin-bottom: 20px;
+    }
+    .content p {
+      font-size: 1.1em;
+      color: #444;
+      line-height: 1.6em;
+      margin-bottom: 20px;
+    }
+    .chat-container {
+      flex: 1;
+      border-left: 2px solid #e5e7eb;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+    .chat-header {
+      text-align: center;
+      color: #007bff;
+      font-weight: bold;
+      font-size: 1.2em;
+      margin-bottom: 10px;
+    }
+    .messages {
+      flex-grow: 1;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+    .message {
+      margin: 6px 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: inline-block;
+      max-width: 80%;
+    }
+    .user {
+      background-color: #dbeafe;
+      align-self: flex-end;
+      float: right;
+      clear: both;
+    }
+    .bot {
+      background-color: #e5e7eb;
+      align-self: flex-start;
+      float: left;
+      clear: both;
+    }
+    form {
+      display: flex;
+      gap: 5px;
+    }
+    input {
+      flex-grow: 1;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <div class="content">
+      <h1>Explora nuestra selección de vehículos</h1>
+      <p>
+        Descubre modelos nuevos y seminuevos con garantía y precios accesibles.
+        Nuestro <strong>asistente virtual</strong> está disponible para ayudarte
+        a encontrar el vehículo perfecto según tus necesidades.
+      </p>
+      <p>
+        🚗 Marcas destacadas, 🚙 SUV familiares y 🚘 autos compactos ideales para la ciudad.
+      </p>
+    </div>
+
+    <div class="chat-container">
+      <div class="chat-header">💬 Asistente Virtual</div>
+      <div class="messages" id="messages">
+        <div class="message bot">Hola, soy tu asistente virtual. ¿En qué te puedo ayudar?</div>
+      </div>
+      <form id="chat-form">
+        <input type="text" id="input" placeholder="Escribe tu mensaje..." required />
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = "http://localhost:5678/webhook-test/76fb737f-23bc-4b3d-ad74-755ef6ad0a53";
+    const messagesDiv = document.getElementById("messages");
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("input");
+
+    function addMessage(text, sender) {
+      const div = document.createElement("div");
+      div.className = "message " + sender;
+      div.textContent = text;
+      messagesDiv.appendChild(div);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage(text, "user");
+      input.value = "";
+
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text })
+        });
+
+        if (!response.ok) throw new Error("Error de red");
+        const data = await response.json();
+        addMessage(data.reply || "✅ Conexión establecida con n8n.", "bot");
+      } catch (error) {
+        addMessage("❌ Error al conectar con el servidor n8n.", "bot");
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
